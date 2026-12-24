@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b35" />
+  <title>ExoLending — Personal Lending Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark large">E</div>
+      <div class="brand-name auth-brand">Exo<span>Lending</span></div>
+      <p class="muted auth-subtitle" id="authSubtitle">Your personal lending, clearly organised.</p>
+      <form id="authForm">
+        <label for="authPassword" id="authLabel">Create a password</label>
+        <div class="password-wrap">
+          <input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters" required />
+          <button type="button" class="eye-btn" id="toggleAuthPassword" aria-label="Show password">◉</button>
+        </div>
+        <p class="hint" id="authHint">Use at least 8 characters. Your records will be encrypted in this browser.</p>
+        <button class="btn btn-primary full" id="authSubmit" type="submit">Create secure vault <span>→</span></button>
+      </form>
+      <p class="auth-foot"><span class="lock-dot"></span> Private to this browser · No account required</p>
+      <div class="auth-error" id="authError" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark">E</div>
+        <div class="brand-name">Exo<span>Lending</span></div>
+      </div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+        <button class="nav-item" data-page="people"><span class="nav-icon">♙</span> People <span class="nav-count" id="peopleNavCount">0</span></button>
+        <button class="nav-item" data-page="transactions"><span class="nav-icon">⇄</span> Transactions</button>
+        <button class="nav-item" data-page="analysis"><span class="nav-icon">◔</span> Analysis</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-card">
+          <div class="storage-icon">⌑</div>
+          <div><strong>Your data stays here</strong><small>Saved securely in this browser</small></div>
+          <span class="status-dot"></span>
+        </div>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span> Settings</button>
+        <button class="profile-row" id="lockNow">
+          <div class="avatar">EL</div>
+          <div><strong>Personal workspace</strong><small>Lock ExoLending</small></div>
+          <span class="profile-lock">⌑</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><div class="brand-mark">E</div><div class="brand-name">Exo<span>Lending</span></div></div>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="breadcrumbCurrent">Dashboard</strong></div>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeToggle" title="Toggle light/dark mode">☾</button>
+          <button class="icon-btn privacy-btn" id="privacyToggle" title="Hide or show money">◉</button>
+          <button class="btn btn-primary top-add" id="topAddBtn">＋ <span>Add lending</span></button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="page-heading">
+          <div><div class="eyebrow" id="todayLabel">YOUR MONEY, IN ONE PLACE</div><h1>Good to see you.</h1><p class="muted">Here’s a clear picture of the money people owe you.</p></div>
+          <button class="btn btn-primary" id="dashboardAddBtn">＋ Add lending</button>
+        </div>
+        <div class="stats-grid">
+          <button class="stat-card stat-blue" data-stat="pending">
+            <div class="stat-top"><span class="stat-label">Pending to receive</span><span class="stat-symbol">↗</span></div>
+            <div class="stat-value money" id="statPending">₹0</div><div class="stat-bottom"><span class="stat-icon">◷</span> Money still with borrowers <span class="stat-arrow">→</span></div>
+          </button>
+          <button class="stat-card stat-red" data-stat="danger">
+            <div class="stat-top"><span class="stat-label">Money in danger</span><span class="stat-symbol">!</span></div>
+            <div class="stat-value money" id="statDanger">₹0</div><div class="stat-bottom"><span class="stat-icon">⌁</span> Amount you marked as danger <span class="stat-arrow">→</span></div>
+          </button>
+          <button class="stat-card stat-green" data-stat="borrowers">
+            <div class="stat-top"><span class="stat-label">Total borrowers</span><span class="stat-symbol">↗</span></div>
+            <div class="stat-value" id="statBorrowers">0</div><div class="stat-bottom"><span class="stat-icon">♙</span> People with an active balance <span class="stat-arrow">→</span></div>
+          </button>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel distribution-panel">
+            <div class="panel-heading"><div><h2>Money distribution</h2><p class="muted">Outstanding amount by borrower</p></div><button class="text-btn" data-go="analysis">View analysis ↗</button></div>
+            <div class="donut-wrap"><canvas id="dashboardDonut" width="260" height="260" aria-label="Money distribution chart"></canvas><div class="donut-center"><strong id="donutTotal" class="money">₹0</strong><span>Total pending</span></div></div>
+            <div id="chartLegend" class="chart-legend"></div>
+          </div>
+          <div class="panel overview-panel">
+            <div class="panel-heading"><div><h2>At a glance</h2><p class="muted">Your lending activity</p></div><span class="panel-kicker">THIS OVERVIEW</span></div>
+            <div class="overview-row"><div class="overview-icon green-icon">＋</div><div><strong id="totalLent">₹0</strong><small>Total money lent</small></div><span class="overview-tag">Outflow</span></div>
+            <div class="overview-row"><div class="overview-icon blue-icon">−</div><div><strong id="totalReturned">₹0</strong><small>Total money returned</small></div><span class="overview-tag">Recovered</span></div>
+            <div class="overview-row"><div class="overview-icon amber-icon">⌁</div><div><strong id="dueSoon">0</strong><small>Due in the next 7 days</small></div><span class="overview-tag">Upcoming</span></div>
+            <div class="overview-note"><span>✦</span><p>Keep borrower details and repayment notes up to date to make every rupee easier to track.</p></div>
+          </div>
+        </div>
+
+        <div class="panel recent-panel">
+          <div class="panel-heading"><div><h2>Recent borrowers</h2><p class="muted">A quick look at your latest lending records</p></div><button class="text-btn" data-go="transactions">All transactions ↗</button></div>
+          <div id="recentBorrowers" class="borrower-list"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-people">
+        <div class="page-heading"><div><div class="eyebrow">YOUR CONTACTS</div><h1>People</h1><p class="muted">Everyone you have lent money to, in one simple list.</p></div><button class="btn btn-primary" id="peopleAddBtn">＋ Add person</button></div>
+        <div class="toolbar"><div class="search-box"><span>⌕</span><input id="peopleSearch" placeholder="Search by name or phone number..." /></div><select id="peopleFilter" class="select"><option value="all">All people</option><option value="active">With pending balance</option><option value="settled">Settled</option><option value="danger">Marked as danger</option></select></div>
+        <div id="peopleList" class="people-grid"></div>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="page-heading"><div><div class="eyebrow">LENDING REGISTER</div><h1>Transactions</h1><p class="muted">Tap any borrower to see the complete money history.</p></div><button class="btn btn-primary" id="transactionsAddBtn">＋ Add lending</button></div>
+        <div class="toolbar"><div class="search-box"><span>⌕</span><input id="transactionSearch" placeholder="Search borrower or remark..." /></div><select id="transactionFilter" class="select"><option value="all">All statuses</option><option value="danger">Danger</option><option value="safe">Safe</option><option value="normal">Normal</option><option value="overdue">Past due date</option></select><select id="transactionSort" class="select"><option value="recent">Recently updated</option><option value="balance">Highest balance</option><option value="days">Oldest lending</option><option value="name">Name A–Z</option></select></div>
+        <div id="transactionList" class="transaction-list"></div>
+      </section>
+
+      <section class="page" id="page-analysis">
+        <div class="page-heading"><div><div class="eyebrow">THE BIGGER PICTURE</div><h1>Analysis</h1><p class="muted">Understand your lending and recovery at a glance.</p></div><button class="btn btn-outline" id="analysisExportBtn">↓ Export report</button></div>
+        <div class="analysis-stats" id="analysisStats"></div>
+        <div class="analysis-grid">
+          <div class="panel"><div class="panel-heading"><div><h2>Borrower distribution</h2><p class="muted">Share of outstanding money</p></div></div><div class="analysis-chart"><canvas id="analysisDonut" width="360" height="300"></canvas></div><div id="analysisLegend" class="chart-legend"></div></div>
+          <div class="panel"><div class="panel-heading"><div><h2>Lent vs returned</h2><p class="muted">Your overall money movement</p></div></div><div class="bar-chart" id="flowChart"></div></div>
+          <div class="panel wide-panel"><div class="panel-heading"><div><h2>Risk overview</h2><p class="muted">Outstanding amount by your selected status</p></div></div><div id="riskBars" class="risk-bars"></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div><div class="eyebrow">PREFERENCES & YOUR DATA</div><h1>Settings</h1><p class="muted">Manage security, appearance and your personal records.</p></div></div>
+        <div class="settings-grid">
+          <div class="panel settings-panel"><div class="settings-title"><div class="settings-icon">⌑</div><div><h2>Security</h2><p class="muted">Your private lending vault</p></div></div><div class="setting-row"><div><strong>Change password</strong><small>Verify your current password before setting a new one.</small></div><button class="btn btn-outline btn-small" id="changePasswordBtn">Change password</button></div><div class="setting-row"><div><strong>Lock ExoLending</strong><small>Lock this screen whenever you step away.</small></div><button class="btn btn-outline btn-small" id="settingsLockBtn">Lock now</button></div><div class="security-note">Your records are encrypted in this browser using a password-derived key. If you forget your password, the encrypted data cannot be recovered.</div></div>
+          <div class="panel settings-panel"><div class="settings-title"><div class="settings-icon blue-setting">⇩</div><div><h2>Export & backup</h2><p class="muted">Keep a copy of your financial records.</p></div></div><div class="setting-row"><div><strong>Excel financial report</strong><small>Formatted workbook with summary, history and charts.</small></div><button class="btn btn-primary btn-small" id="exportExcelBtn">Export .xlsx</button></div><div class="setting-row"><div><strong>Encrypted data backup</strong><small>Download a backup of your encrypted browser data.</small></div><button class="btn btn-outline btn-small" id="backupBtn">Download backup</button></div><div class="setting-row"><div><strong>Restore backup</strong><small>Replace current records with a previous ExoLending backup.</small></div><label class="btn btn-outline btn-small file-label">Choose file<input type="file" id="restoreInput" accept=".json,application/json" hidden></label></div></div>
+          <div class="panel settings-panel"><div class="settings-title"><div class="settings-icon amber-setting">☼</div><div><h2>Appearance</h2><p class="muted">Make the workspace comfortable to use.</p></div></div><div class="setting-row"><div><strong>Dark mode</strong><small>Switch between light and dark appearance.</small></div><button class="switch" id="settingsThemeToggle" aria-label="Toggle dark mode"><span></span></button></div><div class="setting-row"><div><strong>Hide money by default</strong><small>Keep amounts concealed while you work in public.</small></div><button class="switch" id="settingsPrivacyToggle" aria-label="Toggle money visibility"><span></span></button></div></div>
+          <div class="panel settings-panel danger-zone"><div class="settings-title"><div class="settings-icon red-setting">!</div><div><h2>Danger zone</h2><p class="muted">Actions that permanently affect your records.</p></div></div><div class="setting-row"><div><strong>Delete all lending data</strong><small>Remove every borrower and transaction from this browser.</small></div><button class="btn btn-danger btn-small" id="deleteAllBtn">Delete all data</button></div></div>
+        </div>
+      </section>
+      <footer class="app-footer"><span>ExoLending</span><span>Personal lending, clearly organised.</span><span>₹ INR · DD/MM/YYYY</span></footer>
+    </main>
+  </div>
+
+  <div class="mobile-nav hidden" id="mobileNav">
+    <button class="active" data-page="dashboard"><span>▦</span>Home</button><button data-page="people"><span>♙</span>People</button><button data-page="transactions"><span>⇄</span>Activity</button><button data-page="analysis"><span>◔</span>Analysis</button><button data-page="settings"><span>⚙</span>Settings</button>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><div class="eyebrow" id="modalEyebrow">NEW RECORD</div><h2 id="modalTitle">Add a borrower</h2></div><button class="icon-btn close-modal" id="closeModal" aria-label="Close">×</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
